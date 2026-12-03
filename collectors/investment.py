@@ -6,7 +6,7 @@ from io import BytesIO, TextIOWrapper
 import json
 from pathlib import Path
 import unicodedata
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,7 +60,8 @@ if __name__ == "__main__":
     if args.archive:
         contents = args.archive.read_bytes()
     else:
-        with urlopen(URL, timeout=120) as response:
+        request = Request(URL, headers={"User-Agent": "CoolCode Offshore Records Atlas (+https://coolcode.ca/)"})
+        with urlopen(request, timeout=120) as response:
             contents = response.read()
     countries = json.loads((ROOT/"data/icij.json").read_text())["countries"]
     with ZipFile(BytesIO(contents)) as archive, archive.open("36100008.csv") as f:
