@@ -3,10 +3,19 @@ from pathlib import Path
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from build import KINDS, check_archive, place_table, review_section
+from build import KINDS, archive_dataset, check_archive, place_table, review_section
 
 
 class Profiles(unittest.TestCase):
+    def test_dataset_description_names_only_included_investigations(self):
+        source = "https://example.org/database"
+        node = archive_dataset({"investigations": [{"name": "Example archive"}], "source_url": source})
+        self.assertIn("Example archive", node["description"])
+        self.assertNotIn("Pandora Papers", node["description"])
+        self.assertIn("several countries", node["description"])
+        self.assertEqual(node["isBasedOn"], source)
+        self.assertTrue(node["distribution"]["contentUrl"].endswith("/data/icij.json"))
+
     def test_country_counts_are_typed_and_link_to_exact_source(self):
         counts=dict.fromkeys(KINDS,0)
         inv={"id":"example-leak","name":"Example & sample","url":"https://example.org/archive","counts":counts.copy()}

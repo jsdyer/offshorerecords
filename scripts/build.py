@@ -21,6 +21,24 @@ LABELS = ("Entities", "Officers", "Intermediaries", "Addresses", "Other records"
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
+def archive_dataset(edition):
+    investigations = ", ".join(item["name"] for item in edition["investigations"])
+    return {
+        "@type": "Dataset", "@id": BASE + "#archive",
+        "name": "Offshore Leaks record counts by country and investigation",
+        "description": (
+            f"CoolCode groups ICIJ records by linked country, record type and investigation ({investigations}). "
+            "A record can link to several countries. Incorporation jurisdictions are counted separately. "
+            "An entry alone does not establish wrongdoing or current ownership."
+        ),
+        "creator": {"@type": "Organization", "name": "International Consortium of Investigative Journalists"},
+        "isBasedOn": edition["source_url"],
+        "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+        "distribution": {"@type": "DataDownload", "contentUrl": BASE + "data/icij.json",
+                         "encodingFormat": "application/json"},
+    }
+
+
 def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -300,10 +318,7 @@ def build(root=ROOT):
             raise ValueError("Missing Canada opening table")
         index=index.replace("{{CANADA}}",place_table(next(p for p in countries if p["code"]=="CAN"),ed["investigations"]))
         index=index.replace("</main>", '<section><h2>Where do Canadians invest abroad?</h2><p>'+link("./records/investment/", "Compare five years of investment by destination")+' using Statistics Canada’s annual book values.</p></section></main>')
-        dataset={"@type":"Dataset","@id":BASE+"#archive","name":"Offshore Leaks record counts by country and investigation",
-                 "creator":{"@type":"Organization","name":"International Consortium of Investigative Journalists"},
-                 "isBasedOn":ed["source_url"],"license":"https://opendatacommons.org/licenses/odbl/1-0/",
-                 "distribution":{"@type":"DataDownload","contentUrl":BASE+"data/icij.json","encodingFormat":"application/json"}}
+        dataset = archive_dataset(ed)
         put(stage/"index.html",add_search_metadata(index,tool,category="ReferenceApplication",datasets=[dataset]))
         xml=ET.Element("urlset",xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
         for path in sorted(hrefs):
