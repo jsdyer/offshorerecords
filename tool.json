@@ -1,7 +1,7 @@
 {
   "id": "offshorerecords",
   "title": "Offshore Records Atlas",
-  "description": "Explore five offshore investigations, trace documented company roles and compare Canadian direct investment and tax-transparency reviews by destination.",
+  "description": "Compare where entities in the Panama Papers and other offshore files were incorporated. Chart Canadian direct investment abroad by destination in a separate annual series.",
   "category": "explorers",
   "tags": [
     "offshore records",
@@ -9,7 +9,12 @@
     "Panama Papers",
     "Canada",
     "corporate ownership",
-    "tax transparency"
+    "tax transparency",
+    "Paradise Papers",
+    "Pandora Papers",
+    "British Virgin Islands",
+    "Canadian direct investment abroad",
+    "incorporation"
   ],
   "icon": "landmark",
   "url": "/offshorerecords/",

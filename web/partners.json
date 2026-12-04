@@ -1,0 +1,610 @@
+{
+  "ABW": {
+    "destination": "AW",
+    "province": "NS"
+  },
+  "AGO": {
+    "destination": "AO",
+    "province": "NS"
+  },
+  "ALB": {
+    "destination": "AL",
+    "province": "NS"
+  },
+  "ARE": {
+    "destination": "AE",
+    "province": "NS"
+  },
+  "ARG": {
+    "destination": "AR",
+    "province": "NS"
+  },
+  "ARM": {
+    "destination": "AM",
+    "province": "NS"
+  },
+  "ATG": {
+    "destination": "AG",
+    "province": "NS"
+  },
+  "AUS": {
+    "destination": "AU",
+    "province": "NS"
+  },
+  "AUT": {
+    "destination": "AT",
+    "province": "NS"
+  },
+  "BEL": {
+    "destination": "BE",
+    "province": "NS"
+  },
+  "BFA": {
+    "destination": "BF",
+    "province": "NS"
+  },
+  "BGD": {
+    "destination": "BD",
+    "province": "NS"
+  },
+  "BGR": {
+    "destination": "BG",
+    "province": "NS"
+  },
+  "BHR": {
+    "destination": "BH",
+    "province": "NS"
+  },
+  "BHS": {
+    "destination": "BS",
+    "province": "NS"
+  },
+  "BLZ": {
+    "destination": "BZ",
+    "province": "NS"
+  },
+  "BMU": {
+    "destination": "BM",
+    "province": "NS"
+  },
+  "BOL": {
+    "destination": "BO",
+    "province": "NS"
+  },
+  "BRA": {
+    "destination": "BR",
+    "province": "NS"
+  },
+  "BRB": {
+    "destination": "BB",
+    "province": "NS"
+  },
+  "BWA": {
+    "destination": "BW",
+    "province": "NS"
+  },
+  "CHE": {
+    "destination": "CH",
+    "province": "NS"
+  },
+  "CHL": {
+    "destination": "CL",
+    "province": "NS"
+  },
+  "CHN": {
+    "destination": "CN",
+    "province": "NS"
+  },
+  "CIV": {
+    "destination": "CI",
+    "province": "NS"
+  },
+  "CMR": {
+    "destination": "CM",
+    "province": "NS"
+  },
+  "COD": {
+    "destination": "CD",
+    "province": "NS"
+  },
+  "COG": {
+    "destination": "CG",
+    "province": "NS"
+  },
+  "COL": {
+    "destination": "CO",
+    "province": "NS"
+  },
+  "CRI": {
+    "destination": "CR",
+    "province": "NS"
+  },
+  "CUB": {
+    "destination": "CU",
+    "province": "NS"
+  },
+  "CYM": {
+    "destination": "KY",
+    "province": "NS"
+  },
+  "CYP": {
+    "destination": "CY",
+    "province": "NS"
+  },
+  "CZE": {
+    "destination": "CZ",
+    "province": "NS"
+  },
+  "DEU": {
+    "destination": "DE",
+    "province": "NS"
+  },
+  "DMA": {
+    "destination": "DM",
+    "province": "NS"
+  },
+  "DNK": {
+    "destination": "DK",
+    "province": "NS"
+  },
+  "DOM": {
+    "destination": "DO",
+    "province": "NS"
+  },
+  "DZA": {
+    "destination": "DZ",
+    "province": "NS"
+  },
+  "ECU": {
+    "destination": "EC",
+    "province": "NS"
+  },
+  "EGY": {
+    "destination": "EG",
+    "province": "NS"
+  },
+  "ERI": {
+    "destination": "ER",
+    "province": "BC"
+  },
+  "ESP": {
+    "destination": "ES",
+    "province": "NS"
+  },
+  "EST": {
+    "destination": "EE",
+    "province": "NS"
+  },
+  "ETH": {
+    "destination": "ET",
+    "province": "BC"
+  },
+  "FIN": {
+    "destination": "FI",
+    "province": "NS"
+  },
+  "FRA": {
+    "destination": "FR",
+    "province": "NS"
+  },
+  "GAB": {
+    "destination": "GA",
+    "province": "NS"
+  },
+  "GBR": {
+    "destination": "GB",
+    "province": "NS"
+  },
+  "GEO": {
+    "destination": "GE",
+    "province": "NS"
+  },
+  "GHA": {
+    "destination": "GH",
+    "province": "NS"
+  },
+  "GIN": {
+    "destination": "GN",
+    "province": "NS"
+  },
+  "GMB": {
+    "destination": "GM",
+    "province": "NS"
+  },
+  "GRC": {
+    "destination": "GR",
+    "province": "NS"
+  },
+  "GRD": {
+    "destination": "GD",
+    "province": "NS"
+  },
+  "GTM": {
+    "destination": "GT",
+    "province": "NS"
+  },
+  "GUY": {
+    "destination": "GY",
+    "province": "NS"
+  },
+  "HKG": {
+    "destination": "HK",
+    "province": "NS"
+  },
+  "HND": {
+    "destination": "HN",
+    "province": "NS"
+  },
+  "HRV": {
+    "destination": "HR",
+    "province": "NS"
+  },
+  "HTI": {
+    "destination": "HT",
+    "province": "NS"
+  },
+  "HUN": {
+    "destination": "HU",
+    "province": "NS"
+  },
+  "IDN": {
+    "destination": "ID",
+    "province": "NS"
+  },
+  "IND": {
+    "destination": "IN",
+    "province": "NS"
+  },
+  "IRL": {
+    "destination": "IE",
+    "province": "NS"
+  },
+  "IRN": {
+    "destination": "IR",
+    "province": "NS"
+  },
+  "IRQ": {
+    "destination": "IQ",
+    "province": "NS"
+  },
+  "ISL": {
+    "destination": "IS",
+    "province": "NS"
+  },
+  "ISR": {
+    "destination": "IL",
+    "province": "NS"
+  },
+  "ITA": {
+    "destination": "IT",
+    "province": "NS"
+  },
+  "JAM": {
+    "destination": "JM",
+    "province": "NS"
+  },
+  "JOR": {
+    "destination": "JO",
+    "province": "NS"
+  },
+  "JPN": {
+    "destination": "JP",
+    "province": "NS"
+  },
+  "KAZ": {
+    "destination": "KZ",
+    "province": "NS"
+  },
+  "KEN": {
+    "destination": "KE",
+    "province": "NS"
+  },
+  "KGZ": {
+    "destination": "KG",
+    "province": "NS"
+  },
+  "KHM": {
+    "destination": "KH",
+    "province": "NS"
+  },
+  "KOR": {
+    "destination": "KR",
+    "province": "NS"
+  },
+  "KWT": {
+    "destination": "KW",
+    "province": "NS"
+  },
+  "LBN": {
+    "destination": "LB",
+    "province": "NS"
+  },
+  "LBR": {
+    "destination": "LR",
+    "province": "NS"
+  },
+  "LBY": {
+    "destination": "LY",
+    "province": "NS"
+  },
+  "LCA": {
+    "destination": "LC",
+    "province": "NS"
+  },
+  "LKA": {
+    "destination": "LK",
+    "province": "NS"
+  },
+  "LSO": {
+    "destination": "LS",
+    "province": "BC"
+  },
+  "LTU": {
+    "destination": "LT",
+    "province": "NS"
+  },
+  "LUX": {
+    "destination": "LU",
+    "province": "NS"
+  },
+  "LVA": {
+    "destination": "LV",
+    "province": "NS"
+  },
+  "MAC": {
+    "destination": "MO",
+    "province": "NS"
+  },
+  "MAR": {
+    "destination": "MA",
+    "province": "NS"
+  },
+  "MDG": {
+    "destination": "MG",
+    "province": "NS"
+  },
+  "MEX": {
+    "destination": "MX",
+    "province": "NS"
+  },
+  "MLI": {
+    "destination": "ML",
+    "province": "NS"
+  },
+  "MLT": {
+    "destination": "MT",
+    "province": "NS"
+  },
+  "MMR": {
+    "destination": "MM",
+    "province": "NS"
+  },
+  "MNG": {
+    "destination": "MN",
+    "province": "NS"
+  },
+  "MOZ": {
+    "destination": "MZ",
+    "province": "NS"
+  },
+  "MRT": {
+    "destination": "MR",
+    "province": "NS"
+  },
+  "MUS": {
+    "destination": "MU",
+    "province": "NS"
+  },
+  "MWI": {
+    "destination": "MW",
+    "province": "BC"
+  },
+  "MYS": {
+    "destination": "MY",
+    "province": "NS"
+  },
+  "NAM": {
+    "destination": "NA",
+    "province": "NS"
+  },
+  "NER": {
+    "destination": "NE",
+    "province": "NS"
+  },
+  "NGA": {
+    "destination": "NG",
+    "province": "NS"
+  },
+  "NIC": {
+    "destination": "NI",
+    "province": "NS"
+  },
+  "NLD": {
+    "destination": "NL",
+    "province": "NS"
+  },
+  "NOR": {
+    "destination": "NO",
+    "province": "NS"
+  },
+  "NZL": {
+    "destination": "NZ",
+    "province": "NS"
+  },
+  "OMN": {
+    "destination": "OM",
+    "province": "NS"
+  },
+  "PAK": {
+    "destination": "PK",
+    "province": "NS"
+  },
+  "PAN": {
+    "destination": "PA",
+    "province": "NS"
+  },
+  "PER": {
+    "destination": "PE",
+    "province": "NS"
+  },
+  "PHL": {
+    "destination": "PH",
+    "province": "NS"
+  },
+  "PNG": {
+    "destination": "PG",
+    "province": "NS"
+  },
+  "POL": {
+    "destination": "PL",
+    "province": "NS"
+  },
+  "PRT": {
+    "destination": "PT",
+    "province": "NS"
+  },
+  "PRY": {
+    "destination": "PY",
+    "province": "NS"
+  },
+  "QAT": {
+    "destination": "QA",
+    "province": "NS"
+  },
+  "ROU": {
+    "destination": "RO",
+    "province": "NS"
+  },
+  "RUS": {
+    "destination": "RU",
+    "province": "NS"
+  },
+  "RWA": {
+    "destination": "RW",
+    "province": "NS"
+  },
+  "SAU": {
+    "destination": "SA",
+    "province": "NS"
+  },
+  "SDN": {
+    "destination": "SD",
+    "province": "BC"
+  },
+  "SEN": {
+    "destination": "SN",
+    "province": "NS"
+  },
+  "SGP": {
+    "destination": "SG",
+    "province": "NS"
+  },
+  "SLE": {
+    "destination": "SL",
+    "province": "NS"
+  },
+  "SLV": {
+    "destination": "SV",
+    "province": "NS"
+  },
+  "SUR": {
+    "destination": "SR",
+    "province": "NS"
+  },
+  "SVK": {
+    "destination": "SK",
+    "province": "NS"
+  },
+  "SVN": {
+    "destination": "SI",
+    "province": "NS"
+  },
+  "SWE": {
+    "destination": "SE",
+    "province": "NS"
+  },
+  "SWZ": {
+    "destination": "SZ",
+    "province": "BC"
+  },
+  "SYC": {
+    "destination": "SC",
+    "province": "NS"
+  },
+  "TGO": {
+    "destination": "TG",
+    "province": "NS"
+  },
+  "THA": {
+    "destination": "TH",
+    "province": "NS"
+  },
+  "TJK": {
+    "destination": "TJ",
+    "province": "BC"
+  },
+  "TTO": {
+    "destination": "TT",
+    "province": "NS"
+  },
+  "TUN": {
+    "destination": "TN",
+    "province": "NS"
+  },
+  "TUR": {
+    "destination": "TR",
+    "province": "NS"
+  },
+  "TWN": {
+    "destination": "TW",
+    "province": "NS"
+  },
+  "TZA": {
+    "destination": "TZ",
+    "province": "NS"
+  },
+  "UGA": {
+    "destination": "UG",
+    "province": "NS"
+  },
+  "UKR": {
+    "destination": "UA",
+    "province": "NS"
+  },
+  "URY": {
+    "destination": "UY",
+    "province": "NS"
+  },
+  "USA": {
+    "destination": "US",
+    "province": "NS"
+  },
+  "VEN": {
+    "destination": "VE",
+    "province": "NS"
+  },
+  "VGB": {
+    "destination": "VG",
+    "province": "NS"
+  },
+  "VNM": {
+    "destination": "VN",
+    "province": "NS"
+  },
+  "YEM": {
+    "destination": "YE",
+    "province": "BC"
+  },
+  "ZAF": {
+    "destination": "ZA",
+    "province": "NS"
+  },
+  "ZMB": {
+    "destination": "ZM",
+    "province": "NS"
+  },
+  "ZWE": {
+    "destination": "ZW",
+    "province": "BC"
+  }
+}

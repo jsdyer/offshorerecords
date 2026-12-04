@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#172c49">
-  <meta name="description" content="Compare ICIJ offshore record counts by country and investigation, inspect sourced corporate roles, and read a separate OECD information-exchange review.">
+  <meta name="description" content="Compare where Panama Papers and Paradise Papers entities were incorporated. Chart Canadian direct investment abroad and explore country records and OECD reviews.">
   <title>Offshore Records Atlas · Compare ICIJ investigations by country and record type</title>
   <link rel="stylesheet" href="./style.css">
   <link rel="icon" href="./favicon.svg">
@@ -17,10 +17,26 @@
 <main class="wrap" id="main">
   <div class="intro">
     <h1>Offshore Records <em>Atlas</em></h1>
-    <p>See how many records link a country to five ICIJ investigations, then follow a corporate relationship to its source.</p>
-    <a class="opening-case" href="./trails/canada-trustee-bvi/">Follow a Canadian trustee’s shareholder role in ONEIPA LIMITED →</a>
+    <p>Explore five ICIJ offshore investigations.</p>
+    <a class="jump-chart" href="#compare" id="jump-country">Country links ↓</a> · <a class="jump-chart" href="#positions" id="jump-positions">Investment ↓</a><br>
+    <a class="opening-case" href="./trails/canada-trustee-bvi/">Follow a Canadian trustee’s shareholder role →</a>
   </div>
 
+  <section class="plots first-chart" id="patterns" aria-labelledby="patterns-title">
+    <h2 id="patterns-title">Where were entities incorporated?</h2>
+    <p>Compare two files. Their sources and dates differ, so the bars show the mix within each investigation.</p>
+    <div id="file-controls" class="plot-controls" hidden>
+      <label>First file<select id="first"></select></label>
+      <label>Second file<select id="second"></select></label>
+      <label>Measure<select id="unit"><option value="share">Share (%)</option><option value="count">Entity records</option></select></label>
+      <label>Show<select id="limit"><option value="3">Top 3 each</option><option value="5">Top 5 each</option><option value="all">All places</option></select></label>
+    </div>
+    <div id="file-reading" class="finding" aria-live="polite"></div>
+    <p id="file-scale" class="hint"></p>
+    <div id="file-bars"></div>
+    <p id="file-coverage" class="hint"></p>
+    <p><a href="./records/incorporation-patterns/">Read the findings across all five files</a> · <a id="patterns-share" hidden href="#patterns">Link to this chart</a></p>
+  </section>
   <section class="comparison" id="compare" aria-labelledby="compare-heading">
     <div class="query-head">
       <div><h2 id="compare-heading">Compare country links</h2><p>Choose a country and the kind of record to count.</p></div>
@@ -46,6 +62,19 @@
     </div>
   </section>
 
+  <section class="section plots" id="positions" aria-labelledby="positions-title">
+    <h2 id="positions-title">Where does Canada invest abroad?</h2>
+    <p>These annual figures cover the whole economy. A position measures holdings at year end. Its change can reflect valuation and currency movements as well as transactions. These amounts cannot be traced to the leaked entities.</p>
+    <div id="position-controls" class="plot-controls" hidden>
+      <label>First destination<select id="from"></select></label>
+      <label>Second destination<select id="with"></select></label>
+    </div>
+    <div id="position-reading" class="finding" aria-live="polite"></div>
+    <p id="position-scale" class="hint"></p>
+    <div id="position-bars"></div>
+    <p><a href="./records/investment/">All destinations and Statistics Canada source</a> · <a id="positions-share" hidden href="#positions">Link to this chart</a></p>
+    <p class="hint">Where available, Export Neighbours opens the same destination in provincial merchandise trade. That chart measures goods shipped during each month.</p>
+  </section>
   <section class="section" id="jurisdictions" aria-labelledby="jurisdiction-heading">
     <div class="section-header"><div><h2 id="jurisdiction-heading">Where entities were incorporated</h2><p>Look up the jurisdiction recorded for an entity. Compare its records across investigations, then read the OECD’s separate assessment.</p></div><div class="section-control"><label for="jurisdiction">Incorporation jurisdiction</label><select id="jurisdiction" disabled><option>Choose a jurisdiction</option></select></div></div>
     <div class="jurisdiction-grid">

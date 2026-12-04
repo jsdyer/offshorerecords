@@ -27,7 +27,7 @@ async function readData(name) {
   return await response.json();
 }
 
-let icij, oecd, jurisdiction;
+let icij, oecd, jurisdiction, investments;
 const countryFields = ['country', 'role', 'investigation'];
 function updateQuery() {
   const url = new URL(window.location.href);
@@ -38,6 +38,7 @@ function updateQuery() {
       url.searchParams.delete(key);
     }
   }
+  url.hash = 'compare';
   history.replaceState(null, '', url);
 }
 
@@ -80,6 +81,11 @@ function renderMatrix() {
   get('matrix-links').textContent = total === 0
     ? 'Zero means no records in this category carry this country tag in the selected release or releases.'
     : 'Select an investigation for its full source breakdown, or open its country-filtered ICIJ records.';
+  if (investments?.countries[country.code]) {
+    const peer = country.code === 'BRB' ? 'NLD' : 'BRB';
+    get('matrix-links').append(' · ',link('Chart Canadian investment in '+country.name,
+      './?from='+country.code+'&with='+peer+'#positions'));
+  }
   get('matrix').hidden = false;
   get('canada-static').hidden = true;
 }
@@ -149,7 +155,8 @@ function renderTrail(trail) {
   }
 }
 
-readData('icij').then(data => {
+const archive = readData('icij');
+archive.then(data => {
   icij = data;
   const selected = selectedValues(data, new URLSearchParams(location.search));
   options('country', data.countries.map(row => [row.code, row.name]), selected.country.code);
@@ -168,6 +175,7 @@ readData('icij').then(data => {
     renderJurisdiction();
     const url = new URL(location.href);
     url.searchParams.set('jurisdiction', jurisdiction.code);
+    url.hash = 'jurisdictions';
     history.replaceState(null, '', url);
   });
   renderJurisdiction();
@@ -187,4 +195,25 @@ readData('trails').then(data => {
   get('trail').addEventListener('change', () => renderTrail(data.trails.find(trail => trail.id === get('trail').value)));
 }).catch(() => {
   get('trail-status').replaceChildren('The interactive examples are unavailable. ', link('Read the Canadian trustee record.', './trails/canada-trustee-bvi/'));
+});
+
+import {compareFiles,comparePositions} from './compare.mjs';
+const filesReady = archive.then(compareFiles).catch(() => {
+  get('file-reading').textContent = 'The chart is unavailable. Read the incorporation guide below.';
+});
+const positionsReady = readData('investment').then(data => {
+  investments = data;
+  comparePositions(data);
+  if (icij) renderMatrix();
+}).catch(() => {
+  get('position-reading').textContent = 'The chart is unavailable. Open the destination table below.';
+});
+
+// The chart sections grow as local data arrives. Restore the requested section
+// once both have laid out, including legacy country links without a fragment.
+const initialUrl = location.href;
+const target = location.hash.slice(1) ||
+  (new URL(initialUrl).searchParams.has('country') ? 'compare' : '');
+if (target) Promise.all([filesReady,positionsReady]).then(() => {
+  if (location.href === initialUrl) get(target)?.scrollIntoView();
 });

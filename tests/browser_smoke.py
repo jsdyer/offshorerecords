@@ -29,6 +29,19 @@ def check_desktop(page, url):
     canada = next(p for p in archive["countries"] if p["code"] == "CAN")
     trails = data("trails")["trails"]
     page.goto(url)
+    expect(page.locator("#file-reading")).to_contain_text("British Virgin Islands")
+    page.locator("#first").select_option("bahamas-leaks")
+    page.locator("#unit").select_option("count")
+    assert "first=bahamas-leaks" in page.url
+    page.reload()
+    expect(page.locator("#unit")).to_have_value("count")
+    expect(page.locator("#file-bars")).to_contain_text("Bahamas")
+    page.locator("#from").select_option("MLT")
+    expect(page.locator("#position-reading")).to_contain_text("Malta")
+    assert "destination=MT" in page.locator('#position-reading a[href*="exportneighbours"]').first.get_attribute("href")
+    page.goto(url + "records/incorporation-patterns/")
+    expect(page.locator("table")).to_have_count(len(investigations))
+    page.goto(url)
     expect(page.get_by_label("Find a country")).to_have_value("CAN")
     expect(page.locator("#matrix-rows tr")).to_have_count(len(investigations))
     expected = [f"{canada['investigations'][inv['id']]['entities']:,}" for inv in investigations]
@@ -80,7 +93,7 @@ def check_desktop(page, url):
 def check_phone(page, url, screenshots):
     page.goto(url)
     expect(page.locator("#matrix")).to_be_visible()
-    for selector in ["#country", ".opening-case", "#matrix-figure", "#matrix-rows tr:first-child strong"]:
+    for selector in ["#first", ".opening-case", "#file-reading", "#file-bars .plot-group:first-child .plot-line:first-of-type"]:
         box = page.locator(selector).bounding_box()
         assert box and box["y"] + box["height"] < 844, selector
     assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")

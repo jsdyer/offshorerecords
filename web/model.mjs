@@ -44,3 +44,28 @@ export function relationshipDates(edge) {
   if (edge.end_date) return `Recorded end ${edge.end_date}. Start date unavailable.`;
   return 'Relationship dates unavailable.';
 }
+
+// Keep unknown labels in the denominator. Different files cover different registries.
+export function breakdown(data, id) {
+  const investigation = data.investigations.find(i => i.id === id);
+  const total = investigation.counts.entities;
+  const missing = data.unassigned.incorporation_jurisdiction[id];
+  const rows = data.jurisdictions.map(j => ({
+    code:j.code, name:j.name, count:j.investigations[id],
+  })).concat({code:'', name:'Unassigned in the atlas', count:missing});
+  if (rows.some(r => !Number.isInteger(r.count) || r.count < 0)
+      || totalRecords(rows) !== total) throw new Error('Incomplete jurisdiction counts');
+  return {investigation, total, rows:rows.map(r => ({...r, share:total ? r.count/total : null}))
+    .sort((a,b) => b.count-a.count || a.name.localeCompare(b.name))};
+}
+
+export function limits(numbers) {
+  const finite = numbers.filter(Number.isFinite);
+  const min = Math.min(0,...finite), max = Math.max(0,...finite);
+  return {min,max,position:value => 100*(value-min)/(max-min || 1)};
+}
+
+export function change(series, years) {
+  const start = series.values[years[0]]?.amount, end = series.values[years.at(-1)]?.amount;
+  return Number.isFinite(start) && Number.isFinite(end) ? end-start : null;
+}

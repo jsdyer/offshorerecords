@@ -139,14 +139,68 @@ def amount_label(observation):
     return f"{amount:,}" + (" ("+e(observation["status"])+")" if observation["status"] else "")
 
 
+def partner_link(ed,code):
+    partner=ed.get("partners",{}).get(code)
+    if not partner:
+        return ""
+    query=urlencode(dict(province=partner["province"],product="all",destination=partner["destination"]))
+    return " · "+link("https://coolcode.ca/exportneighbours/?"+query+"#history",
+                       "Explore "+partner["province"]+" goods exports to this destination")
+
+
+def incorporation_summary(inv,ed):
+    key=inv["id"]
+    total=inv["counts"]["entities"]
+    unknown=ed["unassigned"]["incorporation_jurisdiction"][key]
+    entries=sorted(((j["investigations"][key],j) for j in ed["jurisdictions"] if j["investigations"][key]),
+                   key=lambda row:(-row[0],row[1]["name"]))
+    if sum(n for n,_ in entries)+unknown!=total:
+        raise ValueError("Jurisdiction counts must balance for "+key)
+    top=entries[:3]
+    rows=[(link("../../incorporation/"+j["code"]+"/",j["name"]),n) for n,j in top]
+    rows.extend([("Other assigned jurisdictions",sum(n for n,_ in entries[3:])),("Unassigned in the atlas",unknown)])
+    return table(f'{inv["name"]} · {total:,} entity records',["Incorporation label","Records","Share of file"],
+                 [(name,[f"{n:,}",(f"{n/total:.1%}" if not (0<n<total/2000) else "&lt;0.1%") if total else "Unavailable"]) for name,n in rows])
+
+
+def pattern_page(ed):
+    title="Where were the entities in the Panama Papers and other leaks incorporated?"
+    desc="Compare the leading incorporation jurisdictions in ICIJ investigations. See how much of each file they account for and how many entries lack an assigned place."
+    body=['<p class="lead">'+e(desc)+'</p><p>'+link("../../#patterns","Compare two investigations in the chart")+'</p>',
+          '<p>Imagine opening a single corporate registry. Nearly every incorporation may point to the same place. '
+          'Open the files of a law firm serving clients across borders and the picture changes. '
+          'Try comparing the Bahamas Leaks with the Panama Papers below.</p>',
+          '<p>Each share uses every entity record in that investigation, including records the atlas could not assign. '
+          'A registered jurisdiction can differ from the location of an officer or an address. '
+          'The investigations overlap in time and draw from different sources. Their counts cannot establish trends, ownership or wrongdoing.</p>']
+    bvi=next((j for j in ed["jurisdictions"] if j.get("iso3")=="VGB"),None)
+    by_id={i["id"]:i for i in ed["investigations"]}
+    if bvi and all(k in by_id and by_id[k]["counts"]["entities"] for k in ("panama-papers","paradise-papers")):
+        shares=[bvi["investigations"][k]/by_id[k]["counts"]["entities"] for k in ("panama-papers","paradise-papers")]
+        body.append('<h2>One place, two very different shares</h2><p>The British Virgin Islands account for '
+                    f'{shares[0]:.1%} of the Panama Papers entity records and {shares[1]:.1%} of the Paradise Papers entity records. '
+                    'The first collection comes from Mossack Fonseca. The second includes Appleby and multiple registries. '
+                    'The difference tells us which records each investigation obtained. It cannot tell us how many businesses moved.</p>')
+    for inv in ed["investigations"]:
+        body.extend(['<h2>'+link("../../investigations/"+inv["id"]+"/",inv["name"])+'</h2>',
+                     '<p>'+e(inv["coverage"])+' '+sourced(inv["url"],"ICIJ investigation")+'</p>',
+                     '<div class="record-scroll" tabindex="0">'+incorporation_summary(inv,ed)+'</div>'])
+    body.append('<p>'+sourced(ed["source_url"],"ICIJ Offshore Leaks Database")+' · Export '+e(ed["source_edition"])+
+                ' · '+link("../../data/icij.json","Download aggregate counts")+'</p>')
+    return "records/incorporation-patterns/",title,desc,"".join(body)
+
+
 def investment_panel(ed, code):
     series = ed["countries"].get(code)
     if not series:
         return ""
+    peer="NLD" if code=="BRB" else "BRB"
+    chart="../../?from="+code+"&with="+peer+"#positions"
     rows = [(str(year), [amount_label(series["values"][str(year)])]) for year in reversed(ed["years"])]
     return ('<h2>Canadian direct investment in '+e(series["label"])+'</h2>'
             '<p>Year-end book value of Canadian outward direct investment, in millions of Canadian dollars. '
             'These national statistics cover investment across the economy and cannot identify a company or transaction in the leaked records.</p>'
+            +'<p>'+link(chart,"Chart this destination against another")+partner_link(ed,code)+'</p>'
             +table("Year-end Canadian investment position", ["Year", "CAD millions"], rows)
             +'<p>'+sourced(ed["source"],"Statistics Canada · Table 36-10-0008-01")+' · Series '+e(series["vector"])
             +' · Checked '+e(ed["checked_at"])+' · '+link("../../records/investment/","Compare destinations")+'</p>')
@@ -164,6 +218,7 @@ def investment_index(ed, countries):
             'The two sources cover different periods and populations. Investment positions measure holdings at year end. '
             'They cannot establish who used an offshore structure or whether tax was owed.</p><p>'
             +sourced(ed["source"],"Statistics Canada · Table 36-10-0008-01")+' · Checked '+e(ed["checked_at"])+'</p>'
+            +'<p>'+link("../../#positions","Chart two destinations side by side")+'</p>'
             +'<div class="record-scroll" tabindex="0">'+table("Canadian outward investment at book value",["Destination", *map(str,years)],rows)+'</div>'
             +'<p>Suppressed figures are confidential. Unavailable figures have no published value. A published zero is shown as 0.</p>')
     return "records/investment/", "Canadian direct investment abroad by destination", desc, body
@@ -228,6 +283,11 @@ def investigation_page(inv,ed,countries):
           f'and {counts["officers"]:,} officer records.')
     body=[f'<p class="lead">{e(desc)}</p><p>{e(inv["coverage"])} {sourced(inv["url"],"Open the investigation at ICIJ")}.</p>',
           table("Records by type",["Record type","Records"],[(e(label),[f"{counts[k]:,}"]) for k,label in zip(KINDS,LABELS)])]
+    body+=['<h2>Where entities were incorporated</h2>',
+           '<p>Shares include unassigned records. They reflect the mix of sources in this file.</p>',
+           '<div class="record-scroll" tabindex="0">'+incorporation_summary(inv,ed)+'</div>',
+           '<p>'+link("../../?first="+inv["id"]+"&second="+("panama-papers" if inv["id"]=="paradise-papers" else "paradise-papers")+"#patterns","Compare with another investigation")+
+           " · "+link("../../records/incorporation-patterns/","Read the findings across files")+"</p>"]
     providers=[r for r in ed["providers"] if r["investigation"]==inv["id"]]
     if providers:
         rows=[(e(r["name"]),[f'{r["counts"][k]:,}' for k in KINDS]) for r in sorted(providers,key=lambda x:x["name"])]
@@ -273,6 +333,10 @@ def build(root=ROOT):
     ed=read(root/"data/icij.json")
     check_archive(ed)
     investment=read(root/"data/investment.json")
+    investment["partners"]=read(root/"web/partners.json")
+    for code,partner in investment["partners"].items():
+        if not re.fullmatch("[A-Z]{3}",code) or any(not re.fullmatch("[A-Z]{2}",partner[field]) for field in ("province","destination")):
+            raise ValueError("Invalid export destination mapping")
     oecd=read(root/"data/oecd.json")
     trails=read(root/"data/trails.json")
     if not trails.get("trails") or not oecd.get("jurisdictions"):
@@ -300,6 +364,8 @@ def build(root=ROOT):
             save(jurisdiction_page(j,ed,reviews,investment))
         for inv in ed["investigations"]:
             save(investigation_page(inv,ed,countries))
+        put(stage/"data/investment.json",json.dumps(investment,ensure_ascii=False))
+        save(pattern_page(ed))
         save(investment_index(investment, countries))
         for trail in trails["trails"]:
             save(trail_page(trail,trails["checked_at"]))
@@ -309,7 +375,8 @@ def build(root=ROOT):
         directory+="".join('<li>'+link("../trails/"+t["id"]+"/",t["title"])+'</li>' for t in trails["trails"])
         directory+='</ul><h2>Incorporation jurisdictions</h2><ul class="record-index">'
         directory+="".join('<li>'+link("../incorporation/"+j["code"]+"/",j["name"])+'</li>' for j in ed["jurisdictions"])
-        directory+='</ul><h2>Linked countries and territories</h2><ul class="record-index">'
+        directory+='</ul><h2>Compare files</h2><p>'+link("../records/incorporation-patterns/","Leading incorporation jurisdictions across ICIJ investigations")+'</p>'
+        directory+='<h2>Linked countries and territories</h2><ul class="record-index">'
         directory+="".join('<li>'+link("../places/"+p["code"].lower()+"/",p["name"])+'</li>' for p in countries)+'</ul>'
         directory+='<p>'+link("../records/investment/","Canadian direct investment abroad by destination")+'</p>'
         save(("records/","Offshore records by country and investigation","Browse source-linked summaries of countries and investigations in ICIJ’s Offshore Leaks Database.",directory))
@@ -317,7 +384,6 @@ def build(root=ROOT):
         if index.count("{{CANADA}}")!=1:
             raise ValueError("Missing Canada opening table")
         index=index.replace("{{CANADA}}",place_table(next(p for p in countries if p["code"]=="CAN"),ed["investigations"]))
-        index=index.replace("</main>", '<section><h2>Where do Canadians invest abroad?</h2><p>'+link("./records/investment/", "Compare five years of investment by destination")+' using Statistics Canada’s annual book values.</p></section></main>')
         dataset = archive_dataset(ed)
         put(stage/"index.html",add_search_metadata(index,tool,category="ReferenceApplication",datasets=[dataset]))
         xml=ET.Element("urlset",xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")

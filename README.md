@@ -3,8 +3,8 @@
 Explore five investigations in the International Consortium of Investigative Journalists’ Offshore Leaks Database. Open the atlas on Canada, switch the linked country, or follow a documented organization’s role to an offshore company. Every published place and investigation has its own source-linked summary.
 
 <!-- coolcode:guide -->
-Start with Canada in the Pandora Papers. Compare the number of directly tagged entities, officers and addresses. Follow a recorded company relationship to its ICIJ source, then check the jurisdiction of incorporation and the years covered. The OECD panel dates its separate review of how the jurisdiction exchanges tax information on request.
-Compare the latest five annual Canadian direct investment positions on destination pages, with Statistics Canada’s source series and units.
+Compare incorporation shares in the Panama and Paradise Papers, then open a jurisdiction to see its source records. For country links, try Canada in the Pandora Papers. Compare the number of directly tagged entities, officers and addresses. Follow a recorded company relationship to its ICIJ source, then check the jurisdiction of incorporation and the years covered. The OECD panel dates its separate review of how the jurisdiction exchanges tax information on request.
+Chart Canadian investment in Barbados and the Netherlands. Follow the same destination into provincial goods exports. The annual investment positions and monthly trade flows measure different things.
 <!-- /coolcode:guide -->
 
 The source counts describe entries in historical records. An officer can be a person or a company. One record can refer to multiple countries. Its country tag can come from residence, a correspondence address, nationality or other source-specific fields. The incorporation jurisdiction is a separate field. Case findings, amounts of money or current ownership require additional evidence.
@@ -23,7 +23,15 @@ The GitHub Actions schedule checks the sources at 11:23 UTC on the third day of 
 
 Searches run inside the browser. Links to original records open the publisher’s site. The CoolCode deployment includes the shared aggregate visitor counter.
 
+## Reading the charts
+
+The [incorporation guide](https://coolcode.ca/offshorerecords/records/incorporation-patterns/) lists the largest jurisdictions in each investigation. The interactive chart initially shows the union of the top three from each selected file, in first-file order with additional second-file leaders appended. The unassigned category is always visible. Percentages use all entity records in the corresponding file, including unassigned entries. The build checks that the counts reconcile. Different investigations draw on different records and overlap in time. No change in offshore activity, wrongdoing or link between an entity and an investment can be inferred.
+
+The separate investment chart uses one signed scale in CAD millions. It keeps missing endpoints unknown and links to the original Statistics Canada series via destination profiles. The Export Neighbours links match only the destination. Each link identifies a province with merchandise data in the reviewed edition, preferring Nova Scotia, then BC, then Ontario. A change to trade coverage may affect the available destination options.
+
 ## Expand or customize
+
+Edit `web/partners.json` to extend or correct the crosswalk. Use the three-letter destination from `data/investment.json` as the key and the Canadian province and two-letter destination from Export Neighbours as values. Verify the matching geography in its edition and at least one destination observation in the province’s all-merchandise history before linking. The chart defaults are in `web/compare.mjs`. Other combinations can be shared directly from each chart. Rebuild, run the tests and push the edited files to main for the normal Pages publication. No new scheduled download is needed for these views.
 
 The ICIJ importer reads every typed node table in the official CSV archive. `config/icij.json` defines the five investigations, linked-country display names, reviewed incorporation labels and explicit geographic matches. Edit this file when a publisher adds a source or a jurisdiction name changes. Unassigned tags and incorporation fields are retained in their own counts. A shared name or abbreviation alone is insufficient to attach an OECD assessment. Historical, territorial and ambiguous labels can have no OECD match.
 
