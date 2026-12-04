@@ -22,15 +22,22 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          persist-credentials: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
+          # Compare the entire push, including non-parent and multi-commit updates.
+          fetch-depth: 0
+          persist-credentials: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+      - name: Select sources for this build
+        id: sources
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: python scripts/needs_refresh.py
       - name: Refresh archive and transparency sources
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        if: steps.sources.outputs.refresh == 'true'
         run: python scripts/refresh.py
       - name: Test the application
         run: node --test tests/*.test.mjs
@@ -59,7 +66,7 @@ jobs:
       - name: Check application in a browser
         run: python3 tests/browser_smoke.py
       - name: Save validated source snapshots
-        if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        if: steps.sources.outputs.refresh == 'true' && github.ref == 'refs/heads/main'
         run: |
           git add data/
           if ! git diff --cached --quiet; then
