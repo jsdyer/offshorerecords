@@ -11,6 +11,7 @@ import re
 from tempfile import NamedTemporaryFile
 import unicodedata
 from urllib.parse import urlencode, urljoin, urlsplit
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -83,11 +84,24 @@ def fetch(url):
     return data
 
 
-def chart_data(get):
-    landing = Page.parse(get(LANDING + "?lang=en"))
-    if len(landing.iframes) != 1:
-        raise ValueError("Expected one EOIR chart on the OECD ratings page")
-    chart = landing.iframes[0]
+def chart_data(get, evidence=None):
+    # The OECD embeds this public publisher chart. Resolve its current version
+    # each time, including when the explanatory page refuses the runner.
+    method = "oecd-landing"
+    try:
+        landing = Page.parse(get(LANDING + "?lang=en"))
+    except HTTPError as error:
+        if error.code != 403:
+            raise
+        chart = "https://datawrapper.dwcdn.net/LGXCI/"
+        method = "reviewed-oecd-embed"
+        print("OECD landing returned HTTP 403. Checking its previously verified public chart directly.")
+    else:
+        if len(landing.iframes) != 1:
+            raise ValueError("Expected one EOIR chart on the OECD ratings page")
+        chart = landing.iframes[0]
+    if evidence is not None:
+        evidence.update(chart_url=chart, discovery=method)
     if not re.fullmatch(r"https://datawrapper\.dwcdn\.net/[A-Za-z0-9]+/", chart):
         raise ValueError("Unexpected chart publisher or ID")
     redirect = Page.parse(get(chart))
@@ -208,14 +222,15 @@ def parse_rows(raw, version_url, reports, codes):
 
 
 def build(get, codes, checked_at):
-    version, updated, data, data_url = chart_data(get)
+    evidence = {}
+    version, updated, data, data_url = chart_data(get, evidence)
     rows = parse_rows(data, version, publications(get), codes)
     if updated > checked_at or any(x["review_year"] and x["review_year"] > int(updated[:4]) for x in rows):
         raise ValueError("Source date falls after the reference edition")
     return {
         "source": {
             "name": "OECD Global Forum on Transparency and Exchange of Information for Tax Purposes",
-            "url": LANDING, "edition_url": version, "data_url": data_url, "updated_at": updated, "checked_at": checked_at,
+            **evidence, "url": LANDING, "edition_url": version, "data_url": data_url, "updated_at": updated, "checked_at": checked_at,
             "scope": "Jurisdiction-level peer reviews of how tax authorities provide information on request. Each jurisdiction shows its latest listed assessment and the publisher’s review history. Years identify report publication. A Phase 1 assessment covers the legal framework and carries no overall rating. Monitoring updates are separate from rated peer reviews.",
             "report_dates": "Exact dates and report links come from unambiguous matches to OECD Publishing’s registered DOIs in the Global Forum series. Other entries link to the edition of the official ratings table.",
             "report_index_url": PUBLICATIONS + "?filter=" + SERIES_FILTER,
@@ -234,6 +249,11 @@ def main():
     edition = build(fetch, codes, datetime.now(timezone.utc).date().isoformat())
     if args.output.exists():
         previous = json.loads(args.output.read_text())
+        source = edition["source"]
+        if source.get("discovery") == "reviewed-oecd-embed":
+            prior = previous["source"]["edition_url"]
+            if not re.fullmatch(re.escape(source["chart_url"]) + r"[1-9][0-9]*/", prior):
+                raise ValueError("Previously published OECD chart changed. Review the embed before updating.")
         if edition["source"]["updated_at"] < previous["source"]["updated_at"]:
             raise ValueError("Older OECD edition; retained the last successful capture")
         before = {r["iso3"] for r in previous["jurisdictions"]}

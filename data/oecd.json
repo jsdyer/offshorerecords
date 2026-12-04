@@ -1,11 +1,13 @@
 {
   "source": {
     "name": "OECD Global Forum on Transparency and Exchange of Information for Tax Purposes",
+    "chart_url": "https://datawrapper.dwcdn.net/LGXCI/",
+    "discovery": "reviewed-oecd-embed",
     "url": "https://www.oecd.org/en/networks/global-forum-tax-transparency/resources/exchange-of-information-on-request-ratings.html",
     "edition_url": "https://datawrapper.dwcdn.net/LGXCI/75/",
     "data_url": "https://datawrapper.dwcdn.net/LGXCI/75/data.csv",
     "updated_at": "2026-11-03",
-    "checked_at": "2026-12-03",
+    "checked_at": "2026-12-04",
     "scope": "Jurisdiction-level peer reviews of how tax authorities provide information on request. Each jurisdiction shows its latest listed assessment and the publisher’s review history. Years identify report publication. A Phase 1 assessment covers the legal framework and carries no overall rating. Monitoring updates are separate from rated peer reviews.",
     "report_dates": "Exact dates and report links come from unambiguous matches to OECD Publishing’s registered DOIs in the Global Forum series. Other entries link to the edition of the official ratings table.",
     "report_index_url": "https://api.crossref.org/works?filter=issn:2219-469X",

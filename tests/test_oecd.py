@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from collectors.oecd import chart_data, main, parse_rows, publications, ROOT
 
@@ -82,6 +83,40 @@ class OECDReviews(unittest.TestCase):
             blobs = [home, redir, bad]
             with self.assertRaises(ValueError):
                 chart_data(lambda _: blobs.pop(0))
+
+    def test_blocked_landing_resolves_current_reviewed_chart_and_records_method(self):
+        chart = 'https://datawrapper.dwcdn.net/LGXCI/'
+        version = chart + '99/'
+        seen = []
+        def get(url):
+            seen.append(url)
+            if len(seen) == 1:
+                raise HTTPError(url, 403, 'Forbidden', {}, None)
+            return {
+                chart: f'<meta http-equiv="refresh" content="0; url={version}">'.encode(),
+                version: b'<h1>Exchange of information on request</h1><p>Last update: 3 November 2026</p>',
+                version + 'data.csv': b'table'
+            }[url]
+        evidence = {}
+        self.assertEqual(chart_data(get, evidence), (version, '2026-11-03', b'table', version+'data.csv'))
+        self.assertEqual(evidence, dict(chart_url=chart, discovery='reviewed-oecd-embed'))
+        self.assertEqual(seen[1:], [chart, version, version+'data.csv'])
+        with self.assertRaises(HTTPError):
+            chart_data(lambda url: (_ for _ in ()).throw(HTTPError(url, 429, 'Wait', {}, None)))
+        with self.assertRaises(ValueError):
+            chart_data(lambda url: b'Page layout changed')
+
+    def test_reviewed_chart_cannot_replace_a_different_publisher_series(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / 'edition.json'
+            original = json.dumps({'source': {'edition_url': EDITION}})
+            path.write_text(original)
+            candidate = {'source': {'chart_url': 'https://datawrapper.dwcdn.net/LGXCI/',
+                                    'discovery': 'reviewed-oecd-embed'}}
+            with patch('sys.argv', ['oecd.py', '--output', str(path)]), patch('collectors.oecd.build', return_value=candidate):
+                with self.assertRaisesRegex(ValueError, 'previously published|Previously published'):
+                    main()
+            self.assertEqual(path.read_text(), original)
 
     def test_schema_or_outcome_drift_is_rejected(self):
         for bad in (csv_data((":ca: Canada", "2012", "Test label")),
