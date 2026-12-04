@@ -25,7 +25,7 @@ jobs:
           # Compare the entire push, including non-parent and multi-commit updates.
           fetch-depth: 0
           persist-credentials: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - uses: actions/setup-node@v6
