@@ -100,7 +100,7 @@ def browse(page, title, desc, body):
 <meta property="og:type" content="website"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{BASE}{page}">
 <link rel="stylesheet" href="{prefix}profiles.css"><link rel="icon" href="{prefix}favicon.svg">
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
-<body class="record-page" data-tool-id="offshorerecords"><header><nav class="record-wrap">{link(prefix,"Offshore Records Atlas")} {link(prefix+"records/","Country and investigation index")} {link("https://coolcode.ca/","CoolCode.ca")}</nav></header>
+<body class="record-page" data-tool-id="offshorerecords"><header><nav class="record-wrap">{link(prefix,"Offshore Records Atlas")} {link(prefix+"#questions","Questions")} {link(prefix+"records/","Country and investigation index")} {link("https://coolcode.ca/","CoolCode.ca")}</nav></header>
 <main class="record-wrap"><h1>{e(title)}</h1>{body}</main>
 <footer><div class="record-wrap">{link(NOTE,"Field note on Canadian offshore records")} {link(ICIJ+"/pages/database","Data from ICIJ · ODbL and CC BY-SA")} {link("https://coolcode.ca/report/?tool=offshorerecords","Report a correction")}</div></footer></body></html>'''
 
@@ -283,7 +283,7 @@ def investigation_page(inv,ed,countries):
           f'and {counts["officers"]:,} officer records.')
     body=[f'<p class="lead">{e(desc)}</p><p>{e(inv["coverage"])} {sourced(inv["url"],"Open the investigation at ICIJ")}.</p>',
           table("Records by type",["Record type","Records"],[(e(label),[f"{counts[k]:,}"]) for k,label in zip(KINDS,LABELS)])]
-    body+=['<h2>Where entities were incorporated</h2>',
+    body+=['<h2 id="incorporation">Where entities were incorporated</h2>',
            '<p>Shares include unassigned records. They reflect the mix of sources in this file.</p>',
            '<div class="record-scroll" tabindex="0">'+incorporation_summary(inv,ed)+'</div>',
            '<p>'+link("../../?first="+inv["id"]+"&second="+("panama-papers" if inv["id"]=="paradise-papers" else "paradise-papers")+"#patterns","Compare with another investigation")+
@@ -327,6 +327,83 @@ def trail_page(trail,checked):
         field_note = link(NOTE, "Read the field note tracing BML Group Limited to dated company and licensing records")
         body.append(f"<p>{licence} · {field_note}</p>")
     return path,trail["title"],trail["summary"],"".join(body)
+
+
+def questions(ed, trails, investment):
+    """Build each answer from the same dated rows as its destination."""
+    def card(path, question, answer):
+        return f'<a href="{e(path)}"><strong>{e(question)} →</strong>{e(answer)}</a>'
+
+    archive = []
+    canada = next(p for p in ed["countries"] if p["code"] == "CAN")
+    counts = canada["investigations"].get("pandora-papers")
+    if counts:
+        archive.append(card("./places/can/", "How often does Canada appear in the Pandora Papers?",
+                            f'Canada is tagged on {counts["officers"]:,} officer records, {counts["addresses"]:,} addresses '
+                            f'and {counts["entities"]:,} entity records. Officers can be people or organizations.'))
+    files = {i["id"]: i for i in ed["investigations"]}
+    if "panama-papers" in files:
+        places = {j["name"]: j["investigations"].get("panama-papers", 0) for j in ed["jurisdictions"]}
+        total = files["panama-papers"]["counts"]["entities"]
+        if total and "British Virgin Islands" in places and "Panama" in places:
+            bvi = places["British Virgin Islands"]
+            archive.append(card("./investigations/panama-papers/#incorporation", "Were most Panama Papers entities formed in Panama?",
+                                f'Of {total:,} entity records, {places["Panama"]:,} list Panama. '
+                                f'{bvi:,} list the British Virgin Islands ({bvi/total:.1%} of the file).'))
+        if places.get("Niue"):
+            archive.append(card("./incorporation/niue/", "Where does Niue turn up?",
+                                f'The Panama Papers include {places["Niue"]:,} entity records with Niue as the place '
+                                'of incorporation. See how often the same label appears in the other four files.'))
+    for trail in trails["trails"]:
+        if trail["id"] == "fireswirl-shareholding":
+            for edge in trail["edges"]:
+                if edge["role"] == "Shareholder" and edge["start_date"] and edge["end_date"]:
+                    start, end = (date.fromisoformat(edge[k]) for k in ("start_date", "end_date"))
+                    archive.append(card("./trails/fireswirl-shareholding/", "Can the files tell us how long a shareholding lasted?",
+                                        f'The dates on the Fireswirl Systems entry are {(end-start).days:,} days apart. '
+                                        'Follow the Canada and Hong Kong tags to the place of incorporation.'))
+                    break
+        if trail["id"] == "bml-betsson":
+            archive.append(card("./trails/bml-betsson/", "Does a company name in a file mean it held shares?",
+                                "Check the Malta registry entry for BML Group Limited. It distinguishes an auditor "
+                                "from two shareholders. The dates for those roles are blank."))
+    if any(t["id"] == "canada-trustee-bvi" for t in trails["trails"]):
+        archive.append(card("./trails/canada-trustee-bvi/", "Can a trustee appear as a shareholder?",
+                            "Follow the Canadian trustee in the ONEIPA record. The entry gives the trustee and the director "
+                            "different roles and leaves the dates open."))
+
+    comparisons = []
+    latest = str(max(investment["years"]))
+    for a, b, title in (("BMU", "GBR", "How close are Bermuda and the UK?"),
+                        ("BRB", "NLD", "Which was ahead more often, Barbados or the Netherlands?")):
+        left, right = (investment["countries"].get(k) for k in (a, b))
+        if not left or not right:
+            continue
+        x, y = (s["values"].get(latest, {}).get("amount") for s in (left, right))
+        if x is None or y is None:
+            continue
+        answer = (f'At the end of {latest}, Canadian direct investment stood at CAD ${x/1000:,.3f} billion in '
+                  f'{left["label"]} and CAD ${y/1000:,.3f} billion in the {right["label"]}. ')
+        if a == "BMU":
+            answer += f'The gap was CAD ${abs(x-y):,} million.'
+        else:
+            pairs = [(left["values"].get(str(y), {}).get("amount"), right["values"].get(str(y), {}).get("amount"))
+                     for y in investment["years"]]
+            known = [(x, y) for x, y in pairs if x is not None and y is not None]
+            answer += (f'Barbados was ahead in {sum(x > y for x, y in known)} of the {len(known)} '
+                       'years with both figures available.')
+        comparisons.append(card(f"./?from={a}&with={b}#positions", title, answer))
+    body = (f'<section class="section" id="questions"><h2>What can the offshore records tell us?</h2>'
+            f'<p>These examples use the {e(ed["source_edition"])} ICIJ archive. Each investigation covers different '
+            'providers and years. A listing alone cannot establish wrongdoing, taxes owed or current ownership.</p>'
+            f'<div class="questions">{"".join(archive)}</div>')
+    if comparisons:
+        body += ('<h3>Where does Canada hold direct investment?</h3>'
+                 '<p>Statistics Canada measures year-end book value across the economy. These totals cannot be '
+                 'assigned to anyone in the leaked records. Open either comparison to change the destinations.</p>'
+                 f'<div class="questions">{"".join(comparisons)}</div>'
+                 '<noscript><p><a href="./records/investment/">Read both comparisons in the investment table</a></p></noscript>')
+    return body + '</section>'
 
 
 def build(root=ROOT):
@@ -384,6 +461,7 @@ def build(root=ROOT):
         if index.count("{{CANADA}}")!=1:
             raise ValueError("Missing Canada opening table")
         index=index.replace("{{CANADA}}",place_table(next(p for p in countries if p["code"]=="CAN"),ed["investigations"]))
+        index=index.replace("{{QUESTIONS}}",questions(ed,trails,investment))
         dataset = archive_dataset(ed)
         put(stage/"index.html",add_search_metadata(index,tool,category="ReferenceApplication",datasets=[dataset]))
         xml=ET.Element("urlset",xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")

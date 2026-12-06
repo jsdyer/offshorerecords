@@ -30,6 +30,11 @@ def check_desktop(page, url):
     trails = data("trails")["trails"]
     page.goto(url)
     expect(page.locator("#file-reading")).to_contain_text("British Virgin Islands")
+    page.locator('a[href="#questions"]').click()
+    page.locator('#questions a[href*="from=BMU"]').click()
+    expect(page.locator("#from")).to_have_value("BMU")
+    expect(page.locator("#with")).to_have_value("GBR")
+    page.goto(url)
     page.locator("#first").select_option("bahamas-leaks")
     page.locator("#unit").select_option("count")
     assert "first=bahamas-leaks" in page.url
@@ -114,6 +119,9 @@ def check_static(page, url):
     expect(page.locator("#canada-static caption")).to_contain_text("Canada")
     assert all("?c=CAN" in href for href in page.locator("#canada-static a").evaluate_all("(a) => a.map(x => x.href)"))
     assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
+    page.locator('#questions a[href*="panama-papers"]').click()
+    expect(page.locator(":target")).to_contain_text("Where entities were incorporated")
+    page.goto(url)
     page.locator(".opening-case").click()
     expect(page.get_by_role("heading", level=1)).to_contain_text("Canadian trustee")
     expect(page.locator(f'a[href="{BML_LICENCE}"]')).to_have_count(0)

@@ -9,6 +9,8 @@ Chart Canadian investment in Barbados and the Netherlands. Follow the same desti
 
 The source counts describe entries in historical records. An officer can be a person or a company. One record can refer to multiple countries. Its country tag can come from residence, a correspondence address, nationality or other source-specific fields. The incorporation jurisdiction is a separate field. Case findings, amounts of money or current ownership require additional evidence.
 
+[Start with a question](https://coolcode.ca/offshorerecords/#questions). Open the Canadian country tags, compare the Panama Papers jurisdictions, check dated corporate roles or chart two Canadian investment destinations. The investment series comes from a separate national dataset.
+
 ## Data and reuse
 
 ICIJ publishes structured data for the Offshore Leaks, Panama Papers, Bahamas Leaks, Paradise Papers and Pandora Papers investigations. The five investigations have different providers, coverage periods and fields. The original database is made available by the **International Consortium of Investigative Journalists** under [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). ICIJ contents are available under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The extracted ICIJ data and cited ICIJ contents distributed here carry those respective licences. CoolCode aggregates public records and supplies the presentation. [Original archives and credits](https://offshoreleaks.icij.org/pages/database).
@@ -30,6 +32,8 @@ The [incorporation guide](https://coolcode.ca/offshorerecords/records/incorporat
 The separate investment chart uses one signed scale in CAD millions. It keeps missing endpoints unknown and links to the original Statistics Canada series via destination profiles. The Export Neighbours links match only the destination. Each link identifies a province with merchandise data in the reviewed edition, preferring Nova Scotia, then BC, then Ontario. A change to trade coverage may affect the available destination options.
 
 ## Expand or customize
+
+Edit `questions()` in `scripts/build.py` to select different examples. The builder reads the same archive counts, relationship dates and investment observations used by the linked reports and charts. Review the question wording and links when changing the source selections. Run the offline build, page checks and browser tests below.
 
 Edit `web/partners.json` to extend or correct the crosswalk. Use the three-letter destination from `data/investment.json` as the key and the Canadian province and two-letter destination from Export Neighbours as values. Verify the matching geography in its edition and at least one destination observation in the province’s all-merchandise history before linking. The chart defaults are in `web/compare.mjs`. Other combinations can be shared directly from each chart. Rebuild, run the tests and push the edited files to main for the normal Pages publication. No new scheduled download is needed for these views.
 

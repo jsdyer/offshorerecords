@@ -7,6 +7,19 @@ from build import KINDS, archive_dataset, check_archive, place_table, review_sec
 
 
 class Profiles(unittest.TestCase):
+    def test_questions_follow_the_archive_and_skip_missing_positions(self):
+        from build import ROOT, read, questions
+        archive = read(ROOT / "data/icij.json")
+        trails = read(ROOT / "data/trails.json")
+        positions = read(ROOT / "data/investment.json")
+        can = next(p for p in archive["countries"] if p["code"] == "CAN")
+        can["investigations"]["pandora-papers"]["officers"] = 12345
+        html = questions(archive, trails, positions)
+        self.assertIn("12,345 officer records", html)
+        self.assertIn("from=BMU&amp;with=GBR#positions", html)
+        positions["countries"]["BMU"]["values"][str(max(positions["years"]))]["amount"] = None
+        self.assertNotIn("from=BMU", questions(archive, trails, positions))
+
     def test_dataset_description_names_only_included_investigations(self):
         source = "https://example.org/database"
         node = archive_dataset({"investigations": [{"name": "Example archive"}], "source_url": source})

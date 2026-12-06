@@ -187,3 +187,11 @@ footer { border-top: 1px solid var(--ink); font-size: .9rem; }
   .first-chart { padding: .8rem; }
   .first-chart .plot-controls { gap:.45rem; }
 }
+
+#questions > p {max-width:80ch;margin:.55rem 0 1rem}
+#questions > h3 {margin-top:1.45rem}
+.questions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.75rem}
+.questions a {display:block;background:var(--white);border:1px solid var(--rule);border-top:3px solid var(--accent);padding:.95rem;color:var(--body);text-decoration:none}
+.questions strong {display:block;color:var(--accent);margin-bottom:.4rem;text-decoration:underline;text-underline-offset:.17em}
+.questions a:is(:hover,:focus-visible) {outline:2px solid var(--accent);outline-offset:1px}
+#questions > h3 ~ .questions a {border-top-color:var(--orange)}

@@ -17,7 +17,7 @@
 <main class="wrap" id="main">
   <div class="intro">
     <h1>Offshore Records <em>Atlas</em></h1>
-    <p>Explore five ICIJ offshore investigations.</p>
+    <p>Explore five ICIJ offshore investigations. <a href="#questions">Start with a question ↓</a></p>
     <a class="jump-chart" href="#compare" id="jump-country">Country links ↓</a> · <a class="jump-chart" href="#positions" id="jump-positions">Investment ↓</a><br>
     <a class="opening-case" href="./trails/canada-trustee-bvi/">Follow a Canadian trustee’s shareholder role →</a>
   </div>
@@ -37,6 +37,7 @@
     <p id="file-coverage" class="hint"></p>
     <p><a href="./records/incorporation-patterns/">Read the findings across all five files</a> · <a id="patterns-share" hidden href="#patterns">Link to this chart</a></p>
   </section>
+  {{QUESTIONS}}
   <section class="comparison" id="compare" aria-labelledby="compare-heading">
     <div class="query-head">
       <div><h2 id="compare-heading">Compare country links</h2><p>Choose a country and the kind of record to count.</p></div>
@@ -69,6 +70,7 @@
       <label>First destination<select id="from"></select></label>
       <label>Second destination<select id="with"></select></label>
     </div>
+    <noscript><p><a href="./records/investment/">Open the full year-by-year table</a> to compare destinations without the interactive chart.</p></noscript>
     <div id="position-reading" class="finding" aria-live="polite"></div>
     <p id="position-scale" class="hint"></p>
     <div id="position-bars"></div>
