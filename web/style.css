@@ -177,4 +177,13 @@ footer { border-top: 1px solid var(--ink); font-size: .9rem; }
 .mast nav { margin-left:auto; }
 .intro { padding-block:1rem; }
 .intro h1 { font-size:clamp(2.05rem,5.2vw,4.15rem); }
-@media(max-width:36rem){ .mast nav { margin-left:0; } }
+@media(max-width:36rem){
+  /* The full atlas name is the heading immediately below this home link. */
+  .mast .home { font-size:0; }
+  .mast .home::before { margin:0; }
+  .mast .wrap { gap:.35rem .65rem; padding-block:.35rem; }
+  .mast nav { gap:.45rem; }
+  .intro { padding-block:.65rem; }
+  .first-chart { padding: .8rem; }
+  .first-chart .plot-controls { gap:.45rem; }
+}
