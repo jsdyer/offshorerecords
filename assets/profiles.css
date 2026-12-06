@@ -18,3 +18,15 @@ body.record-page{background:#faf9f5;color:#192b32;margin:0;font-family:"Source S
 .record-page thead{background:#e9ede4}
 .record-index{columns:3 14rem;padding-left:1.2rem}
 .record-index li{break-inside:avoid;margin:0 0 .4rem}
+
+
+/* Keep the tool symbol beside its name and leave room for the controls. */
+.record-page header nav a:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 2.15rem;
+  height: 2.15rem;
+  margin-right: .55rem;
+  vertical-align: middle;
+  background: url("./favicon.svg") center / contain no-repeat;
+}

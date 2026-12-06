@@ -161,3 +161,20 @@ footer { border-top: 1px solid var(--ink); font-size: .9rem; }
  .plots .finding{font-size:.9rem;padding:.5rem}
  .plots>p{font-size:.9rem}
 }
+
+
+/* Keep the tool symbol beside its name and leave room for the controls. */
+.mast .home::before {
+  content: "";
+  display: inline-block;
+  width: 2.15rem;
+  height: 2.15rem;
+  margin-right: .55rem;
+  vertical-align: middle;
+  background: url("./favicon.svg") center / contain no-repeat;
+}
+.mast .wrap { flex-wrap:wrap; gap:.45rem 1rem; padding-block:.55rem; }
+.mast nav { margin-left:auto; }
+.intro { padding-block:1rem; }
+.intro h1 { font-size:clamp(2.05rem,5.2vw,4.15rem); }
+@media(max-width:36rem){ .mast nav { margin-left:0; } }
